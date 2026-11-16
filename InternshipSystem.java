@@ -1,185 +1,7 @@
-/**
- * Project: BSc Internship Matching System (KKU)
- * 
- * Team Contributions:
- * - Part Rana  : Student Models & Options 1, 2, 3
- * - Part Lama  : Matching Architecture & Options 4, 5
- * - Part Dania : Main System Controller & Options 6, 7, 8
- */
-
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Scanner;
 
-// Part Lama: Matchable Interface
-interface Matchable {
-    int calculateScore(Student student);
-}
-
-// Part Rana: Abstract Person Class
-abstract class Person {
-    private String name;
-    private String kkuId;
-
-    public Person(String name, String kkuId) {
-        this.name = name;
-        this.kkuId = kkuId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getKkuId() {
-        return kkuId;
-    }
-
-    public abstract void display();
-}
-
-// Part Rana: Student Class
-class Student extends Person {
-    private String major;
-    private ArrayList<String> courses;
-    private String projectTitle;
-    private String projectField;
-    private TrainingCenter internship;
-
-    public Student(String name, String kkuId, String major) {
-        super(name, kkuId);
-        this.major = major;
-        this.courses = new ArrayList<>();
-        this.projectTitle = null;
-        this.projectField = null;
-        this.internship = null;
-    }
-
-    public void addCourse(String course) {
-        courses.add(course);
-    }
-
-    public boolean hasCourse(String course) {
-        for (String c : courses) {
-            if (c.equalsIgnoreCase(course)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void setProject(String title, String field) {
-        this.projectTitle = title;
-        this.projectField = field;
-    }
-
-    public boolean hasProject() {
-        return projectTitle != null && !projectTitle.isEmpty()
-                && projectField != null && !projectField.isEmpty();
-    }
-
-    public void setInternship(TrainingCenter center) {
-        this.internship = center;
-    }
-
-    public String getMajor() {
-        return major;
-    }
-
-    public ArrayList<String> getCourses() {
-        return new ArrayList<>(courses);
-    }
-
-    public int getCourseCount() {
-        return courses.size();
-    }
-
-    public String getProjectTitle() {
-        return projectTitle;
-    }
-
-    public String getProjectField() {
-        return projectField;
-    }
-
-    public TrainingCenter getInternship() {
-        return internship;
-    }
-
-    @Override
-    public void display() {
-        System.out.println("Name: " + getName());
-        System.out.println("Major: " + major);
-        System.out.println("Courses: " + (courses.isEmpty() ? "None" : String.join(", ", courses)));
-        System.out.println("Project: " + (hasProject() ? projectTitle + " (" + projectField + ")" : "Not registered"));
-        System.out.println("Internship: " + (internship != null ? internship.getName() + " - " + internship.getCity() : "Not assigned"));
-    }
-}
-
-// Part Lama: TrainingCenter Class
-class TrainingCenter implements Matchable {
-    private String name;
-    private String city;
-    private String field;
-    private String[] relatedCourses;
-    private int seats;
-
-    public TrainingCenter(String name, String city, String field, String[] relatedCourses, int seats) {
-        this.name = name;
-        this.city = city;
-        this.field = field;
-        this.relatedCourses = relatedCourses.clone();
-        this.seats = seats;
-    }
-
-    @Override
-    public int calculateScore(Student student) {
-        int score = 0;
-        if (student.hasProject() && field.equalsIgnoreCase(student.getProjectField())) {
-            score += 60;
-        }
-
-        int courseScore = 0;
-        for (String course : relatedCourses) {
-            if (student.hasCourse(course)) {
-                courseScore += 20;
-            }
-        }
-        score += Math.min(courseScore, 40);
-        return score;
-    }
-
-    public boolean hasSeats() {
-        return seats > 0;
-    }
-
-    public void takeSeat() {
-        if (seats > 0) {
-            seats--;
-        }
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public String getField() {
-        return field;
-    }
-
-    public String[] getRelatedCourses() {
-        return relatedCourses.clone();
-    }
-
-    public int getSeats() {
-        return seats;
-    }
-}
-
-// Part Dania: System Controller
 public class InternshipSystem {
 
     private static final int MAX_STUDENTS = 10;
@@ -200,7 +22,8 @@ public class InternshipSystem {
     }
 
     public static void main(String[] args) {
-        InternshipSystem system = new InternshipSystem();
+    	Locale.setDefault(Locale.US);
+    	InternshipSystem system = new InternshipSystem();
         system.run();
     }
 
@@ -225,14 +48,14 @@ public class InternshipSystem {
             System.out.println();
 
             switch (choice) {
-                case 1: addNewStudent(); break;               // Part Rana
-                case 2: registerCourses(); break;             // Part Rana
-                case 3: registerGraduationProject(); break;   // Part Rana
-                case 4: findMatchingTrainingCenters(); break; // Part Lama
-                case 5: assignInternship(); break;            // Part Lama
-                case 6: searchStudent(); break;               // Part Dania
-                case 7: displayAllStudents(); break;          // Part Dania
-                case 8: exitSystem(); running = false; break; // Part Dania
+                case 1: addNewStudent(); break;
+                case 2: registerCourses(); break;
+                case 3: registerGraduationProject(); break;
+                case 4: findMatchingTrainingCenters(); break;
+                case 5: assignInternship(); break;
+                case 6: searchStudent(); break;
+                case 7: displayAllStudents(); break;
+                case 8: exitSystem(); running = false; break;
                 default:
                     System.out.println("Invalid choice. Please enter a number between 1 and 8.");
             }
@@ -260,7 +83,6 @@ public class InternshipSystem {
         }
     }
 
-    // Part Rana: Options 1, 2, 3 Implementation
     private void addNewStudent() {
         if (students.size() >= MAX_STUDENTS) {
             System.out.println("The system has reached the maximum number of students. Cannot add a new student.");
@@ -351,7 +173,6 @@ public class InternshipSystem {
         System.out.println("Graduation project registered successfully.");
     }
 
-    // Part Lama: Options 4, 5 Implementation
     private void findMatchingTrainingCenters() {
         Student student = promptAndFindStudent();
         if (student == null || !isReadyForMatching(student)) return;
@@ -401,7 +222,6 @@ public class InternshipSystem {
         System.out.println("Score: " + bestScore + "%");
     }
 
-    // Part Dania: Options 6, 7, 8 Implementation
     private void searchStudent() {
         Student student = promptAndFindStudent();
         if (student == null) return;
@@ -440,7 +260,6 @@ public class InternshipSystem {
         System.out.println("Goodbye!");
     }
 
-    // Helper Methods
     public Student findStudent(String id) {
         for (Student s : students) {
             if (s.getKkuId().equals(id)) {
