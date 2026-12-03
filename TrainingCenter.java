@@ -1,11 +1,13 @@
 public class TrainingCenter implements Matchable {
+    private int centerId;
     private String name;
     private String city;
     private String field;
     private String[] relatedCourses;
     private int seats;
 
-    public TrainingCenter(String name, String city, String field, String[] relatedCourses, int seats) {
+    public TrainingCenter(int centerId, String name, String city, String field, String[] relatedCourses, int seats) {
+        this.centerId = centerId;
         this.name = name;
         this.city = city;
         this.field = field;
@@ -38,6 +40,10 @@ public class TrainingCenter implements Matchable {
         if (seats > 0) {
             seats--;
         }
+    }
+
+    public int getCenterId() {
+        return centerId;
     }
 
     public String getName() {
