@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
@@ -14,6 +15,27 @@ public class InternshipSystem {
     private ArrayList<TrainingCenter> centers;
     private Scanner input;
 
+    private final CenterEligibility eligibilityChecker = (kkuId, centerId) -> {
+        Student student = findStudent(kkuId);
+        if (student == null) {
+            return "Student not found.";
+        }
+
+        TrainingCenter center = findCenter(centerId);
+        if (center == null) {
+            return "Training center not found.";
+        }
+
+        int score = center.calculateScore(student);
+        if (score < 60) {
+            return "Not eligible: matching score is " + score + "%.";
+        }
+        if (!center.hasSeats()) {
+            return "Not eligible: no available seats.";
+        }
+        return "Eligible";
+    };
+
     public InternshipSystem() {
         students = new ArrayList<>();
         centers = new ArrayList<>();
@@ -22,21 +44,21 @@ public class InternshipSystem {
     }
 
     public static void main(String[] args) {
-    	Locale.setDefault(Locale.US);
-    	InternshipSystem system = new InternshipSystem();
+        Locale.setDefault(Locale.US);
+        InternshipSystem system = new InternshipSystem();
         system.run();
     }
 
     private void initializeCenters() {
-        centers.add(new TrainingCenter("Asir Software House", "Abha", "Software Development",
+        centers.add(new TrainingCenter(101, "Asir Software House", "Abha", "Software Development",
                 new String[]{"Java Programming", "Data Structures", "Web Development", "Database Systems"}, 3));
-        centers.add(new TrainingCenter("Smart Vision AI Lab", "Riyadh", "Artificial Intelligence",
+        centers.add(new TrainingCenter(102, "Smart Vision AI Lab", "Riyadh", "Artificial Intelligence",
                 new String[]{"Artificial Intelligence", "Machine Learning", "Python Programming"}, 2));
-        centers.add(new TrainingCenter("Secure Gate Cyber Center", "Jeddah", "Cybersecurity",
+        centers.add(new TrainingCenter(103, "Secure Gate Cyber Center", "Jeddah", "Cybersecurity",
                 new String[]{"Network Security", "Cryptography", "Operating Systems"}, 2));
-        centers.add(new TrainingCenter("DataWave Analytics", "Khamis Mushait", "Data Science",
+        centers.add(new TrainingCenter(104, "DataWave Analytics", "Khamis Mushait", "Data Science",
                 new String[]{"Database Systems", "Statistics", "Python Programming", "Machine Learning"}, 3));
-        centers.add(new TrainingCenter("NetLink Telecom", "Dammam", "Networking",
+        centers.add(new TrainingCenter(105, "NetLink Telecom", "Dammam", "Networking",
                 new String[]{"Computer Networks", "Operating Systems", "Network Security"}, 2));
     }
 
@@ -55,9 +77,11 @@ public class InternshipSystem {
                 case 5: assignInternship(); break;
                 case 6: searchStudent(); break;
                 case 7: displayAllStudents(); break;
-                case 8: exitSystem(); running = false; break;
+                case 8: adminEligibilityCheck(); break;
+                case 9: listEligibleStudentsPerCenter(); break;
+                case 10: exitSystem(); running = false; break;
                 default:
-                    System.out.println("Invalid choice. Please enter a number between 1 and 8.");
+                    System.out.println("Invalid choice. Please enter a number between 1 and 10.");
             }
             System.out.println();
         }
@@ -71,11 +95,21 @@ public class InternshipSystem {
         System.out.println("5. Assign Internship");
         System.out.println("6. Search Student");
         System.out.println("7. Display All Students");
-        System.out.println("8. Exit");
+        System.out.println("8. Admin Eligibility Check");
+        System.out.println("9. Eligible Students per Center");
+        System.out.println("10. Exit");
         System.out.print("Enter your choice: ");
     }
 
     private int parseChoice() {
+        try {
+            return Integer.parseInt(input.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private int parseIntInput() {
         try {
             return Integer.parseInt(input.nextLine().trim());
         } catch (NumberFormatException e) {
@@ -255,6 +289,49 @@ public class InternshipSystem {
         System.out.println("Not assigned: " + (students.size() - assignedCount));
     }
 
+    private void adminEligibilityCheck() {
+        System.out.print("Enter KKU ID: ");
+        String kkuId = input.nextLine().trim();
+
+        System.out.print("Enter training center ID: ");
+        int centerId = parseIntInput();
+
+        String result = eligibilityChecker.adminCheck(kkuId, centerId);
+        System.out.println(result);
+    }
+
+    private void listEligibleStudentsPerCenter() {
+        System.out.print("Enter training center ID: ");
+        int centerId = parseIntInput();
+
+        TrainingCenter center = findCenter(centerId);
+        if (center == null) {
+            System.out.println("Training center not found.");
+            return;
+        }
+
+        List<Student> eligibleStudents = new ArrayList<>();
+        for (Student student : students) {
+            String checkResult = eligibilityChecker.adminCheck(student.getKkuId(), centerId);
+            if (checkResult.startsWith("Eligible")) {
+                eligibleStudents.add(student);
+            }
+        }
+
+        if (eligibleStudents.isEmpty()) {
+            System.out.println("No eligible students for " + center.getName() + ".");
+            return;
+        }
+
+        eligibleStudents.sort((s1, s2) -> Integer.compare(center.calculateScore(s2), center.calculateScore(s1)));
+
+        System.out.println("ELIGIBLE STUDENTS: " + center.getName());
+        System.out.printf("%-14s%-24s%s%n", "KKU ID", "Name", "Score");
+        for (Student s : eligibleStudents) {
+            System.out.printf("%-14s%-24s%d%%%n", s.getKkuId(), s.getName(), center.calculateScore(s));
+        }
+    }
+
     private void exitSystem() {
         System.out.println("Thank you for using the BSc Internship Matching System.");
         System.out.println("Goodbye!");
@@ -264,6 +341,15 @@ public class InternshipSystem {
         for (Student s : students) {
             if (s.getKkuId().equals(id)) {
                 return s;
+            }
+        }
+        return null;
+    }
+
+    public TrainingCenter findCenter(int centerId) {
+        for (TrainingCenter center : centers) {
+            if (center.getCenterId() == centerId) {
+                return center;
             }
         }
         return null;
